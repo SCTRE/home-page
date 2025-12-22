@@ -12,10 +12,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Tailwind CSS (保持同步以防样式闪烁) -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- 性能优化：图标和3D库延迟加载，不阻塞渲染 -->
+    <!-- 性能优化：图标和3D库延迟加载 -->
     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     
@@ -33,6 +33,7 @@
                     },
                     animation: {
                         'fade-in': 'fadeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
+                        'bounce-slow': 'bounce 3s infinite',
                     },
                     keyframes: {
                         fadeIn: {
@@ -50,43 +51,51 @@
             -webkit-user-select: none; user-select: none;
             -webkit-touch-callout: none;
             -webkit-font-smoothing: antialiased;
-            /* 性能优化：预设背景色，避免脚本加载前的黑屏 */
-            background-color: #0f172a; 
-            background-image: linear-gradient(135deg, #0f172a 0%, #312e81 50%, #4c1d95 100%);
+            /* 初始背景：中等亮度的蓝紫色，平滑过渡 */
+            background-color: #4338ca; 
             color: #ffffff;
             margin: 0;
-            overflow: hidden;
+            overflow: hidden; 
         }
-        ::-webkit-scrollbar { width: 0; }
         
-        /* 玻璃拟态 (面板基础) */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* --- 核心：晶莹剔透玻璃 (Crystal Clear Glass) --- */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(24px) saturate(110%);
+            -webkit-backdrop-filter: blur(24px) saturate(110%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
         }
         
         /* 弹窗专用玻璃 */
         .modal-glass {
-            background: rgba(255, 255, 255, 0);
-            backdrop-filter: blur(40px);
-            -webkit-backdrop-filter: blur(40px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(35px) saturate(120%);
+            -webkit-backdrop-filter: blur(35px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             position: relative;
             overflow: hidden;
         }
+        /* 增加流光效果 */
         .modal-glass::before {
             content: '';
             position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, 0.05);
-            z-index: -1;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-25deg);
+            animation: shine 6s infinite;
+            pointer-events: none;
+        }
+        @keyframes shine {
+            0%, 80% { left: -100%; }
+            100% { left: 200%; }
         }
 
-        /* 纯动画悬浮 (用于时钟/一言) */
+        /* 纯动画悬浮 */
         .hover-lift {
             transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
             cursor: pointer;
@@ -96,7 +105,7 @@
         }
         .hover-lift:active { transform: scale(0.96); }
 
-        /* 带背景高亮的悬浮 (用于功能块) */
+        /* 功能块悬浮效果 */
         .hover-effect {
             transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
             cursor: pointer;
@@ -104,38 +113,28 @@
         @media (hover: hover) {
             .hover-effect:hover {
                 transform: translateY(-4px) scale(1.02);
-                background: rgba(255, 255, 255, 0.08);
-                border-color: rgba(255, 255, 255, 0.2);
-                box-shadow: 0 10px 30px -5px rgba(255,255,255,0.1);
+                background: rgba(255, 255, 255, 0.25); 
+                border-color: rgba(255, 255, 255, 0.5);
+                box-shadow: 0 10px 30px -5px rgba(255,255,255,0.2);
             }
         }
-        .hover-effect:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.05); }
+        .hover-effect:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.15); }
 
         /* 底部图标悬浮 */
         .hover-icon {
-            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
-                        color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
-                        filter 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
             position: relative;
             display: inline-flex;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.7); 
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
         }
         @media (hover: hover) {
-            .hover-icon:hover { transform: translateY(-6px) scale(1.15); }
+            .hover-icon:hover { transform: translateY(-6px) scale(1.15); color: #fff; }
         }
         .hover-icon:active { transform: scale(0.9); }
 
-        /* 品牌色定义 */
-        .glow-qq:hover { color: #12B7F5; filter: drop-shadow(0 0 12px rgba(18, 183, 245, 0.6)); }
-        .glow-wx:hover { color: #07C160; filter: drop-shadow(0 0 12px rgba(7, 193, 96, 0.6)); }
-        .glow-dy:hover { color: #FE2C55; filter: drop-shadow(0 0 12px rgba(254, 44, 85, 0.6)); }
-        .glow-bi:hover { color: #00AEEC; filter: drop-shadow(0 0 12px rgba(0, 174, 236, 0.6)); }
-        .glow-ca:hover { color: #11AB60; filter: drop-shadow(0 0 12px rgba(17, 171, 96, 0.6)); }
-        .glow-gh:hover { color: #ffffff; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5)); }
-        .glow-em:hover { color: #93c5fd; filter: drop-shadow(0 0 10px rgba(147, 197, 253, 0.5)); }
-
         /* 背景层 */
-        #canvas-container { position: fixed; inset: 0; z-index: 0; cursor: pointer; }
+        #canvas-container { position: fixed; inset: 0; z-index: 0; pointer-events: auto; } /* 允许3D交互 */
         .noise-overlay {
             position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
@@ -144,39 +143,134 @@
         /* 弹窗遮罩层动画 */
         #modal-overlay {
             background-color: rgba(0, 0, 0, 0); 
-            transition: background-color 0.3s ease, opacity 0.3s ease, backdrop-filter 0.3s ease;
+            transition: background-color 0.4s ease, opacity 0.4s ease, backdrop-filter 0.4s ease;
             backdrop-filter: blur(0px); 
         }
         #modal-overlay.active {
-            background-color: rgba(0, 0, 0, 0.4); 
+            background-color: rgba(0, 0, 0, 0.3); /* 适中的遮罩 */
             opacity: 1;
             backdrop-filter: blur(8px); 
         }
+
+        /* 文字阴影优化，适应缤纷背景 */
+        .text-shadow { text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .text-shadow-lg { text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+        /* 打字机光标 */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            margin-left: 2px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 音乐播放器波形动画 */
+        .music-bar {
+            width: 3px;
+            background-color: #fff;
+            border-radius: 2px;
+            animation: equalizer 1s ease-in-out infinite;
+        }
+        .music-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+        .music-bar:nth-child(2) { height: 12px; animation-delay: 0.2s; }
+        .music-bar:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+        .music-bar:nth-child(4) { height: 14px; animation-delay: 0.4s; }
+        
+        .paused .music-bar { animation-play-state: paused; height: 4px !important; transition: height 0.3s; }
+
+        @keyframes equalizer {
+            0%, 100% { height: 6px; }
+            50% { height: 16px; }
+        }
+        
+        /* 搜索引擎下拉选单动画 */
+        .engine-dropdown {
+            opacity: 0; transform: translateY(-10px); pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        .engine-dropdown.active {
+            opacity: 1; transform: translateY(0); pointer-events: auto;
+        }
     </style>
 </head>
-<body class="h-screen w-screen overflow-hidden relative" oncontextmenu="return false">
+<body class="h-[100svh] w-screen overflow-hidden relative" oncontextmenu="return false">
 
-    <!-- 1. 动态流体背景 -->
+    <!-- 1. 动态流体背景 & 3D物体 -->
     <div id="canvas-container"></div>
     <div class="noise-overlay"></div>
 
-    <!-- 主要内容区域 -->
-    <main class="relative z-10 h-full flex flex-col justify-start pt-[10vh] md:pt-[15vh] items-center w-full pointer-events-none max-w-4xl mx-auto px-4">
+    <!-- 2. 迷你音乐播放器 (优化：移除hidden，确保移动端显示，增加z-index) -->
+    <div id="music-player" class="fixed bottom-24 md:bottom-6 left-4 md:left-6 z-40 flex items-center gap-3 glass-panel p-2 pr-4 rounded-full transition-all duration-300 hover:scale-105 select-none backdrop-blur-xl border-white/30 shadow-2xl">
+        <div class="relative w-10 h-10 rounded-full bg-white/10 flex items-center justify-center cursor-pointer hover:bg-white/20 transition-colors" onclick="toggleMusic()">
+            <i id="play-icon" class="ph-fill ph-play text-white text-lg"></i>
+            <div id="music-visualizer" class="absolute inset-0 flex items-center justify-center gap-0.5 opacity-0 pointer-events-none paused">
+                <div class="music-bar"></div><div class="music-bar"></div><div class="music-bar"></div><div class="music-bar"></div>
+            </div>
+        </div>
+        <div class="flex flex-col justify-center">
+            <span id="music-title" class="text-xs font-bold text-white leading-tight max-w-[100px] truncate">Space Walk</span>
+            <div class="flex gap-2 text-[10px] text-white/60 mt-0.5">
+                <button onclick="prevTrack()" class="hover:text-white"><i class="ph-fill ph-skip-back"></i></button>
+                <button onclick="nextTrack()" class="hover:text-white"><i class="ph-fill ph-skip-forward"></i></button>
+            </div>
+        </div>
+        <audio id="bgm-player" loop onended="nextTrack()"></audio>
+    </div>
+
+    <!-- 主要内容区域 (优化：增加顶部padding，使搜索框位置更自然) -->
+    <main class="relative z-10 h-full flex flex-col pt-[8vh] md:pt-[12vh] items-center w-full max-w-4xl mx-auto px-4 overflow-y-auto no-scrollbar">
         
+        <!-- 3. 聚合搜索栏 (顶部) -->
+        <div class="w-full max-w-md mb-8 md:mb-10 relative z-50 animate-fade-in transition-all duration-500 hover:scale-[1.02]">
+            <div class="glass-panel rounded-full flex items-center p-1.5 transition-all focus-within:ring-2 ring-white/30 ring-offset-2 ring-offset-transparent shadow-lg">
+                <!-- 引擎选择器 -->
+                <div class="relative">
+                    <button id="engine-btn" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors" onclick="toggleEngineMenu()">
+                        <i id="current-engine-icon" class="ph-bold ph-google-logo text-white"></i>
+                    </button>
+                    <!-- 下拉菜单 -->
+                    <div id="engine-menu" class="engine-dropdown absolute top-12 left-0 glass-panel rounded-xl p-1 flex flex-col gap-1 w-32 backdrop-blur-xl border border-white/20 shadow-xl">
+                        <button onclick="setEngine('google')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-white/90 text-left w-full">
+                            <i class="ph-bold ph-google-logo text-blue-300"></i> Google
+                        </button>
+                        <button onclick="setEngine('baidu')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-white/90 text-left w-full">
+                            <i class="ph-bold ph-paw-print text-blue-300"></i> 百度
+                        </button>
+                        <button onclick="setEngine('bing')" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-white/90 text-left w-full">
+                            <i class="ph-bold ph-microsoft-bing-logo text-blue-300"></i> Bing
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 输入框 -->
+                <input type="text" id="search-input" 
+                    class="flex-1 bg-transparent border-none outline-none text-white px-4 placeholder-white/50 h-10 font-sans text-base"
+                    placeholder="Search..." autocomplete="off"
+                    onkeypress="handleSearch(event)">
+                
+                <!-- 搜索按钮 -->
+                <button onclick="doSearch()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors text-white/80 hover:text-white">
+                    <i class="ph-bold ph-magnifying-glass"></i>
+                </button>
+            </div>
+        </div>
+
         <!-- 2. 核心信息区 -->
-        <div class="flex flex-col items-center text-center space-y-6 md:space-y-8 pointer-events-auto animate-fade-in w-full">
+        <div class="flex flex-col items-center text-center space-y-6 md:space-y-8 animate-fade-in w-full shrink-0">
             
             <!-- 时钟 / 人生倒计时 -->
             <div id="clock-container" class="relative hover-lift select-none h-56 md:h-64 w-full max-w-md flex items-center justify-center rounded-3xl" onclick="toggleLifeMode()">
                 <!-- A. 时钟模式 -->
                 <div id="mode-clock" class="flex flex-col items-center transition-opacity duration-500 w-full">
-                    <h1 id="clock-display" class="text-6xl md:text-9xl font-mono tracking-tighter drop-shadow-2xl font-bold leading-none text-white/90">
+                    <h1 id="clock-display" class="text-6xl md:text-9xl font-mono tracking-tighter drop-shadow-xl font-bold leading-none text-white">
                         00:00
                     </h1>
-                    <!-- 天气信息条 -->
-                    <div class="flex items-center justify-center gap-3 mt-4 text-sm md:text-base text-white/60 font-light px-5 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-md shadow-lg">
+                    <!-- 天气信息条 (点击触发详细面板) -->
+                    <div onclick="event.stopPropagation(); openModal('modal-weather')" 
+                         class="cursor-pointer flex items-center justify-center gap-3 mt-4 text-sm md:text-base text-white/90 font-medium px-5 py-1.5 rounded-full border border-white/30 bg-white/10 backdrop-blur-md shadow-lg hover:bg-white/20 transition-all hover:scale-105">
                         <span id="clock-date" class="tracking-widest">LOADING</span>
-                        <span class="w-px h-3 bg-white/20"></span>
+                        <span class="w-px h-3 bg-white/40"></span>
                         <div class="flex items-center gap-2">
                             <i id="weather-icon" class="ph ph-cloud text-lg"></i>
                             <span id="weather-text">定位中...</span>
@@ -184,10 +278,10 @@
                     </div>
                 </div>
                 <!-- B. 人生倒计时模式 -->
-                <div id="mode-life" class="hidden w-full h-full glass-panel p-6 md:p-8 rounded-3xl text-left flex flex-col justify-center border-white/5">
+                <div id="mode-life" class="hidden w-full h-full glass-panel p-6 md:p-8 rounded-3xl text-left flex flex-col justify-center border-white/20">
                     <div class="flex justify-between items-end mb-4 px-1">
-                        <h3 class="text-xs font-bold text-white/60 tracking-[0.3em] uppercase">人生进度</h3>
-                        <span class="text-[10px] text-white/20 font-mono tracking-widest">MEMENTO MORI</span>
+                        <h3 class="text-xs font-bold text-white tracking-[0.3em] uppercase drop-shadow-md">人生进度</h3>
+                        <span class="text-[10px] text-white/60 font-mono tracking-widest">MEMENTO MORI</span>
                     </div>
                     <div class="space-y-4" id="life-list">
                         <!-- JS 填充 -->
@@ -195,14 +289,15 @@
                 </div>
             </div>
 
-            <!-- 一言 -->
+            <!-- 一言 (打字机特效) -->
             <div class="w-full max-w-2xl px-4 min-h-[100px] flex flex-col items-center justify-center hover-lift rounded-2xl group" onclick="updateHitokoto(true)">
                 <div class="relative w-full flex flex-col items-center">
-                    <p id="hitokoto-text" class="text-lg md:text-2xl font-serif font-light leading-relaxed drop-shadow-lg text-white/90 transition-opacity duration-500 text-center max-w-prose line-clamp-3">
-                        “保持热爱，奔赴山海。”
+                    <!-- 添加 typing-cursor 类实现光标闪烁 -->
+                    <p id="hitokoto-text" class="typing-cursor text-lg md:text-2xl font-serif font-light leading-relaxed drop-shadow-md text-white text-center max-w-prose line-clamp-3 min-h-[3rem]">
+                        
                     </p>
-                    <div id="hitokoto-from" class="w-full text-right pr-2 md:pr-12 mt-3 text-xs text-white/30 font-sans tracking-wide transition-all duration-500 group-hover:text-white/80 transform translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100">
-                        来源加载中
+                    <div id="hitokoto-from" class="w-full text-right pr-2 md:pr-12 mt-3 text-xs text-white/60 font-sans tracking-wide transition-all duration-500 opacity-0">
+                        
                     </div>
                 </div>
             </div>
@@ -210,22 +305,22 @@
             <!-- 快捷功能块 -->
             <div class="grid grid-cols-3 gap-3 md:gap-4 w-full max-w-lg mt-4">
                 <button onclick="openModal('modal-web')" class="glass-panel p-4 rounded-2xl flex flex-col items-center gap-2 hover-effect group">
-                    <i class="ph ph-globe text-2xl md:text-3xl text-blue-300 group-hover:text-blue-200 transition-colors"></i>
-                    <span class="text-xs text-white/60 group-hover:text-white transition-colors">网址集</span>
+                    <i class="ph ph-globe text-2xl md:text-3xl text-blue-300 transition-colors drop-shadow"></i>
+                    <span class="text-xs text-white/80 group-hover:text-white transition-colors">网址集</span>
                 </button>
                 <button onclick="openModal('modal-project')" class="glass-panel p-4 rounded-2xl flex flex-col items-center gap-2 hover-effect group">
-                    <i class="ph ph-code text-2xl md:text-3xl text-green-300 group-hover:text-green-200 transition-colors"></i>
-                    <span class="text-xs text-white/60 group-hover:text-white transition-colors">项目库</span>
+                    <i class="ph ph-code text-2xl md:text-3xl text-emerald-300 transition-colors drop-shadow"></i>
+                    <span class="text-xs text-white/80 group-hover:text-white transition-colors">项目库</span>
                 </button>
                 <button onclick="openModal('modal-about')" class="glass-panel p-4 rounded-2xl flex flex-col items-center gap-2 hover-effect group">
-                    <i class="ph ph-user-circle text-2xl md:text-3xl text-purple-300 group-hover:text-purple-200 transition-colors"></i>
-                    <span class="text-xs text-white/60 group-hover:text-white transition-colors">关于我</span>
+                    <i class="ph ph-user-circle text-2xl md:text-3xl text-purple-300 transition-colors drop-shadow"></i>
+                    <span class="text-xs text-white/80 group-hover:text-white transition-colors">关于我</span>
                 </button>
             </div>
         </div>
 
         <!-- 3. 底部联系栏 -->
-        <div class="absolute bottom-6 md:bottom-12 flex gap-6 md:gap-8 items-center pointer-events-auto animate-fade-in opacity-80" style="animation-delay: 0.1s;">
+        <div class="mt-auto pb-6 md:pb-12 pt-8 flex gap-6 md:gap-8 items-center animate-fade-in opacity-90 shrink-0" style="animation-delay: 0.1s;">
             <!-- QQ -->
             <a href="https://qm.qq.com/q/TrvA6MO5Ow" target="_blank" class="hover-icon glow-qq" title="QQ">
                 <svg class="w-6 h-6 md:w-7 md:h-7" viewBox="0 0 1024 1024" fill="currentColor">
@@ -262,51 +357,102 @@
         </div>
     </main>
 
-    <!-- 通用弹窗容器 (遮罩层 + 内容) -->
+    <!-- 通用弹窗容器 -->
     <div id="modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0" onclick="closeAllModals()">
         
+        <!-- 天气详情弹窗 (Feature 7: 深度优化版) -->
+        <div id="modal-weather" class="modal-content relative z-10 w-80 md:w-96 modal-glass rounded-3xl p-6 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6 border-b border-white/20 pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2 text-shadow">
+                    <i class="ph-fill ph-map-pin text-red-300"></i> 
+                    <span id="weather-loc-detail">定位中...</span>
+                </h3>
+                <span class="text-xs bg-white/10 px-2 py-1 rounded text-white/60 font-mono" id="weather-time">--:--</span>
+            </div>
+            
+            <div class="flex justify-between items-center mb-8 px-2">
+                <div class="flex flex-col">
+                    <div class="text-6xl font-mono font-bold text-white tracking-tighter drop-shadow-xl" id="weather-temp-lg">--°</div>
+                    <div class="text-lg text-white/80 font-medium mt-1" id="weather-desc-lg">Unknown</div>
+                </div>
+                <i id="weather-icon-lg" class="ph-duotone ph-sun text-7xl text-yellow-300 drop-shadow-2xl animate-pulse"></i>
+            </div>
+
+            <!-- 详细数据网格 -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 rounded-xl p-3 flex flex-col gap-1 hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-2 text-white/60 text-xs">
+                        <i class="ph-fill ph-thermometer text-orange-300"></i> 体感温度
+                    </div>
+                    <span id="weather-feels" class="font-mono font-bold text-lg">--°</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 flex flex-col gap-1 hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-2 text-white/60 text-xs">
+                        <i class="ph-fill ph-drop text-blue-300"></i> 湿度
+                    </div>
+                    <span id="weather-hum" class="font-mono font-bold text-lg">--%</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 flex flex-col gap-1 hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-2 text-white/60 text-xs">
+                        <i class="ph-fill ph-sun-horizon text-yellow-300"></i> 日出/日落
+                    </div>
+                    <span id="weather-sun" class="font-mono font-bold text-sm">-- / --</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 flex flex-col gap-1 hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-2 text-white/60 text-xs">
+                        <i class="ph-fill ph-sun-dim text-purple-300"></i> 紫外线
+                    </div>
+                    <span id="weather-uv" class="font-mono font-bold text-lg">--</span>
+                </div>
+            </div>
+        </div>
+
         <!-- 微信弹窗 -->
         <div id="modal-wechat" class="modal-content relative z-10 p-4 modal-glass rounded-3xl transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
             <img src="https://i.imgur.com/AlRPJHC.png" alt="WeChat QR" class="w-64 h-64 rounded-2xl object-cover shadow-2xl">
-            <div class="text-center mt-4 text-sm text-white/60 font-light tracking-widest">扫一扫添加微信</div>
+            <div class="text-center mt-4 text-sm text-white/80 font-bold tracking-widest text-shadow">扫一扫添加微信</div>
         </div>
 
         <!-- 网址集弹窗 -->
-        <div id="modal-web" class="modal-content relative z-10 w-96 modal-glass rounded-3xl p-8 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
-            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
+        <div id="modal-web" class="modal-content relative z-10 w-80 modal-glass rounded-3xl p-6 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/20 pb-3 flex items-center gap-2 text-shadow">
                 <i class="ph ph-globe text-blue-300"></i> 常用网址
             </h3>
             <div class="space-y-3">
-                <a href="https://www.cycani.org/" target="_blank" class="block p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80 hover:text-white flex items-center gap-3 group">
-                    <i class="ph ph-television text-xl group-hover:text-blue-300 transition-colors"></i> 次元城动漫
+                <a href="https://www.cycani.org/" target="_blank" class="block p-3 rounded-xl hover:bg-white/20 transition-colors text-white hover:text-white flex items-center gap-3 group">
+                    <i class="ph ph-television text-xl text-blue-300 transition-colors"></i> 
+                    <span class="font-medium text-shadow">次元城动漫</span>
                 </a>
-                <a href="https://photo.hackflow.com.cn/" target="_blank" class="block p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80 hover:text-white flex items-center gap-3 group">
-                    <i class="ph ph-camera text-xl group-hover:text-blue-300 transition-colors"></i> 复古相机模拟器
+                <a href="https://photo.hackflow.com.cn/" target="_blank" class="block p-3 rounded-xl hover:bg-white/20 transition-colors text-white hover:text-white flex items-center gap-3 group">
+                    <i class="ph ph-camera text-xl text-blue-300 transition-colors"></i> 
+                    <span class="font-medium text-shadow">复古相机模拟器</span>
                 </a>
             </div>
         </div>
 
         <!-- 项目库弹窗 -->
-        <div id="modal-project" class="modal-content relative z-10 w-96 modal-glass rounded-3xl p-8 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
-            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
-                <i class="ph ph-code text-green-300"></i> 我的项目
+        <div id="modal-project" class="modal-content relative z-10 w-80 modal-glass rounded-3xl p-6 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/20 pb-3 flex items-center gap-2 text-shadow">
+                <i class="ph ph-code text-emerald-300"></i> 我的项目
             </h3>
             <div class="space-y-3">
-                <a href="https://sctre.github.io/home/" target="_blank" class="block p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80 hover:text-white flex items-center gap-3 group">
-                    <i class="ph ph-tag text-xl group-hover:text-green-300 transition-colors"></i> 浪漫标签
+                <a href="https://sctre.github.io/home/" target="_blank" class="block p-3 rounded-xl hover:bg-white/20 transition-colors text-white hover:text-white flex items-center gap-3 group">
+                    <i class="ph ph-tag text-xl text-emerald-300 transition-colors"></i> 
+                    <span class="font-medium text-shadow">浪漫标签</span>
                 </a>
-                <a href="https://sctre.github.io/Christmas-Tree/" target="_blank" class="block p-3 rounded-xl hover:bg-white/10 transition-colors text-white/80 hover:text-white flex items-center gap-3 group">
-                    <i class="ph ph-tree text-xl group-hover:text-green-300 transition-colors"></i> 手势圣诞树
+                <a href="https://sctre.github.io/Christmas-Tree/" target="_blank" class="block p-3 rounded-xl hover:bg-white/20 transition-colors text-white hover:text-white flex items-center gap-3 group">
+                    <i class="ph ph-tree text-xl text-emerald-300 transition-colors"></i> 
+                    <span class="font-medium text-shadow">手势圣诞树</span>
                 </a>
             </div>
         </div>
 
         <!-- 个人简介弹窗 -->
-        <div id="modal-about" class="modal-content relative z-10 w-96 modal-glass rounded-3xl p-8 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
-            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
+        <div id="modal-about" class="modal-content relative z-10 w-80 modal-glass rounded-3xl p-6 transform transition-transform duration-300 scale-90 hidden" onclick="event.stopPropagation()">
+            <h3 class="text-lg font-bold text-white mb-6 border-b border-white/20 pb-3 flex items-center gap-2 text-shadow">
                 <i class="ph ph-user-circle text-purple-300"></i> 个人简介
             </h3>
-            <div class="text-white/80 leading-relaxed text-base space-y-4">
+            <div class="text-white/90 leading-relaxed text-base space-y-4 font-medium text-shadow">
                 <p>我？</p>
                 <p>别看了，无名小卒而已</p>
             </div>
@@ -314,7 +460,96 @@
     </div>
 
     <script>
-        // --- 弹窗逻辑 (修复黑色闪烁 & 动画优化) ---
+        // --- 音乐播放器逻辑 (Feature 2) ---
+        const playlist = [
+            { title: "Space Walk", url: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_1974759600.mp3" },
+            { title: "Lofi Chill", url: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" }
+        ];
+        let currentTrackIdx = 0;
+        const audio = document.getElementById('bgm-player');
+        const playIcon = document.getElementById('play-icon');
+        const visualizer = document.getElementById('music-visualizer');
+        const musicTitle = document.getElementById('music-title');
+
+        // 初始化音源
+        audio.src = playlist[0].url;
+        audio.volume = 0.4;
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                playIcon.style.opacity = '0';
+                visualizer.style.opacity = '1';
+                visualizer.classList.remove('paused');
+            } else {
+                audio.pause();
+                playIcon.style.opacity = '1';
+                visualizer.classList.add('paused');
+            }
+        }
+
+        function nextTrack() {
+            currentTrackIdx = (currentTrackIdx + 1) % playlist.length;
+            loadAndPlay();
+        }
+
+        function prevTrack() {
+            currentTrackIdx = (currentTrackIdx - 1 + playlist.length) % playlist.length;
+            loadAndPlay();
+        }
+
+        function loadAndPlay() {
+            const wasPlaying = !audio.paused;
+            audio.src = playlist[currentTrackIdx].url;
+            musicTitle.innerText = playlist[currentTrackIdx].title;
+            if (wasPlaying) {
+                audio.play();
+                visualizer.classList.remove('paused');
+            }
+        }
+
+        // --- 搜索栏逻辑 (Feature 1) ---
+        let currentEngine = localStorage.getItem('search_engine') || 'google';
+        const engines = {
+            google: { url: 'https://www.google.com/search?q=', icon: 'ph-google-logo' },
+            baidu: { url: 'https://www.baidu.com/s?wd=', icon: 'ph-paw-print' },
+            bing: { url: 'https://www.bing.com/search?q=', icon: 'ph-microsoft-bing-logo' }
+        };
+
+        // 初始化图标
+        document.getElementById('current-engine-icon').className = `ph-bold ${engines[currentEngine].icon} text-white`;
+
+        function toggleEngineMenu() {
+            document.getElementById('engine-menu').classList.toggle('active');
+        }
+
+        function setEngine(engine) {
+            currentEngine = engine;
+            localStorage.setItem('search_engine', engine);
+            document.getElementById('current-engine-icon').className = `ph-bold ${engines[engine].icon} text-white`;
+            document.getElementById('engine-menu').classList.remove('active');
+            document.getElementById('search-input').focus();
+        }
+
+        function handleSearch(e) {
+            if (e.key === 'Enter') doSearch();
+        }
+
+        function doSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            if (query) {
+                window.open(engines[currentEngine].url + encodeURIComponent(query), '_blank');
+            }
+        }
+
+        // 点击外部关闭搜索菜单
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#engine-btn') && !e.target.closest('#engine-menu')) {
+                document.getElementById('engine-menu').classList.remove('active');
+            }
+        });
+
+        // --- 弹窗逻辑 ---
         function openModal(modalId) {
             const overlay = document.getElementById('modal-overlay');
             const contents = document.querySelectorAll('.modal-content');
@@ -326,11 +561,11 @@
                 target.classList.remove('hidden');
                 overlay.classList.remove('hidden');
                 
-                void overlay.offsetWidth; // 强制重绘
+                void overlay.offsetWidth; 
                 
                 requestAnimationFrame(() => {
                     overlay.classList.remove('opacity-0');
-                    overlay.classList.add('active'); // 激活背景色
+                    overlay.classList.add('active'); 
                     target.classList.remove('scale-90');
                     target.classList.add('scale-100');
                 });
@@ -341,7 +576,7 @@
             const overlay = document.getElementById('modal-overlay');
             const contents = document.querySelectorAll('.modal-content');
             
-            overlay.classList.remove('active'); // 移除背景色
+            overlay.classList.remove('active'); 
             overlay.classList.add('opacity-0');
             
             contents.forEach(el => {
@@ -355,27 +590,24 @@
             }, 300);
         }
 
-        // --- 1. Three.js 高级动态背景 (Shader精度修复 & 初始化优化) ---
-        // 确保在 DOM 加载完成后立即执行，而不是 window.onload
+        // --- Three.js 背景 & 3D 互动物体 (Feature 6) ---
         const initThreeJSBackground = () => {
             const container = document.getElementById('canvas-container');
             if(!container) return; 
 
             const scene = new THREE.Scene();
-            const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-            // 性能优化：alpha: true, antialias: false
-            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'default' });
             
-            const resize = () => {
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                // 关键性能优化：移动端限制像素比为1
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
-            };
-            window.addEventListener('resize', resize);
-            resize();
-            
+            // 相机设置：使用透视相机以支持3D物体
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
             container.appendChild(renderer.domElement);
 
+            // 1. 背景流体 (Shader Plane) - 放在最远处
+            const bgGeometry = new THREE.PlaneGeometry(20, 20); // 放大以覆盖全屏
             const fragmentShader = `
                 precision mediump float;
                 uniform float u_time;
@@ -384,71 +616,92 @@
                 uniform vec3 u_color2;
                 uniform vec3 u_color3;
 
-                vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-                vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-                vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
-                float snoise(vec2 v) {
-                    const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
-                    vec2 i  = floor(v + dot(v, C.yy) );
-                    vec2 x0 = v - i + dot(i, C.xx);
-                    vec2 i1;
-                    i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-                    vec4 x12 = x0.xyxy + C.xxzz;
-                    x12.xy -= i1;
-                    i = mod289(i);
-                    vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 )) + i.x + vec3(0.0, i1.x, 1.0 ));
-                    vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
-                    m = m*m ;
-                    m = m*m ;
-                    vec3 x = 2.0 * fract(p * C.www) - 1.0;
-                    vec3 h = abs(x) - 0.5;
-                    vec3 ox = floor(x + 0.5);
-                    vec3 a0 = x - ox;
-                    m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
-                    vec3 g;
-                    g.x  = a0.x  * x0.x  + h.x  * x0.y;
-                    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-                    return 130.0 * dot(m, g);
-                }
-
                 void main() {
-                    vec2 st = gl_FragCoord.xy / u_resolution.xy;
-                    st.x *= u_resolution.x / u_resolution.y;
-                    float t = u_time * 0.15; 
-                    float noise1 = snoise(st * 0.8 + t);
-                    float noise2 = snoise(st * 1.5 - t * 0.5);
-                    vec3 color = mix(u_color1, u_color2, smoothstep(-0.5, 0.5, noise1));
-                    color = mix(color, u_color3, smoothstep(-0.5, 0.5, noise2));
-                    float vignette = 1.0 - length(st - 0.5) * 0.5;
-                    color *= vignette;
-                    gl_FragColor = vec4(color, 1.0);
+                    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                    float t = u_time * 0.4;
+                    vec2 p = uv * 6.0;
+                    float brightness = 0.0;
+                    
+                    brightness += sin(p.x + t) * sin(p.y + t) * 0.5;
+                    p *= 1.4; p += vec2(sin(t), cos(t));
+                    brightness += sin(p.x + t) * sin(p.y + t) * 0.25;
+                    p *= 1.4; p += vec2(cos(t), -sin(t));
+                    brightness += sin(p.x + t) * sin(p.y + t) * 0.125;
+                    
+                    brightness = brightness * 0.5 + 0.5;
+                    brightness = pow(brightness, 3.0);
+                    
+                    vec3 col = mix(u_color1, u_color2, uv.y + sin(t*0.5)*0.2);
+                    col = mix(col, u_color3, uv.x + cos(t*0.5)*0.2);
+                    col += vec3(brightness) * 0.4;
+                    col *= 1.1 - length(uv - 0.5) * 0.5;
+
+                    gl_FragColor = vec4(col, 1.0);
                 }
             `;
-
             const uniforms = {
                 u_time: { value: 0.0 },
-                u_resolution: { value: new THREE.Vector2() },
-                u_color1: { value: new THREE.Color('#0f172a') }, 
-                u_color2: { value: new THREE.Color('#312e81') },
-                u_color3: { value: new THREE.Color('#4c1d95') }
+                u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+                u_color1: { value: new THREE.Color('#3b82f6') },
+                u_color2: { value: new THREE.Color('#8b5cf6') },
+                u_color3: { value: new THREE.Color('#06b6d4') }
             };
-
-            const material = new THREE.ShaderMaterial({
+            const bgMaterial = new THREE.ShaderMaterial({
                 uniforms: uniforms,
                 fragmentShader: fragmentShader,
-                vertexShader: `void main() { gl_Position = vec4( position, 1.0 ); }`
+                vertexShader: `void main() { gl_Position = vec4( position, 1.0 ); }`,
+                depthWrite: false, // 不写入深度缓冲区，作为背景
+            });
+            const bgPlane = new THREE.Mesh(bgGeometry, bgMaterial);
+            // 由于使用了自定义顶点着色器 gl_Position = vec4(position, 1.0)，它会自动填充屏幕
+            // 但为了混合3D物体，最好还是用普通的大平面放在后面，或者用 renderOrder
+            // 为了简单，我们保留原有的Shader作为全屏后处理风格的背景
+            scene.add(bgPlane);
+
+            // 2. 3D 互动物体 (Feature 6: 优化位置)
+            const objects = [];
+            
+            // 物体1：线框二十面体 (往左后方推，避免遮挡文字)
+            const geom1 = new THREE.IcosahedronGeometry(1, 1);
+            const mat1 = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.15 });
+            const mesh1 = new THREE.Mesh(geom1, mat1);
+            mesh1.position.set(-6, 2, -4); // 调整坐标
+            scene.add(mesh1);
+            objects.push(mesh1);
+
+            // 物体2：线框环形结 (往右后方推)
+            const geom2 = new THREE.TorusKnotGeometry(0.6, 0.2, 64, 8);
+            const mat2 = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.15 });
+            const mesh2 = new THREE.Mesh(geom2, mat2);
+            mesh2.position.set(6, -2, -4); // 调整坐标
+            scene.add(mesh2);
+            objects.push(mesh2);
+
+            // 交互逻辑
+            const mouse = new THREE.Vector2();
+            const raycaster = new THREE.Raycaster();
+            let targetRotation = { x: 0, y: 0 };
+
+            window.addEventListener('mousemove', (event) => {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                // 视差移动
+                targetRotation.x = mouse.y * 0.5;
+                targetRotation.y = mouse.x * 0.5;
             });
 
-            const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-            scene.add(plane);
-
+            // 颜色切换逻辑 (保留原有)
             const themes = [
-                ['#0f172a', '#312e81', '#4c1d95'], 
-                ['#022c22', '#115e59', '#0e7490'],
-                ['#450a0a', '#7c2d12', '#701a75'],
-                ['#000000', '#18181b', '#27272a']
+                ['#3b82f6', '#8b5cf6', '#06b6d4'], 
+                ['#f43f5e', '#a855f7', '#3b82f6'], 
+                ['#059669', '#0891b2', '#2563eb'], 
+                ['#db2777', '#9333ea', '#4f46e5'] 
             ];
             let currentTheme = 0;
+            const targetColor1 = new THREE.Color(themes[0][0]);
+            const targetColor2 = new THREE.Color(themes[0][1]);
+            const targetColor3 = new THREE.Color(themes[0][2]);
 
             window.switchTheme = () => {
                 currentTheme = (currentTheme + 1) % themes.length;
@@ -457,30 +710,57 @@
                 targetColor2.set(colors[1]);
                 targetColor3.set(colors[2]);
             };
+            // 双击切换主题，单击用于交互
+            container.addEventListener('dblclick', window.switchTheme);
 
-            const targetColor1 = new THREE.Color(themes[0][0]);
-            const targetColor2 = new THREE.Color(themes[0][1]);
-            const targetColor3 = new THREE.Color(themes[0][2]);
+            const clock = new THREE.Clock();
 
-            let isVisible = true;
-            document.addEventListener("visibilitychange", () => {
-                isVisible = document.visibilityState === "visible";
-            });
+            const animate = () => {
+                const time = clock.getElapsedTime();
+                const dt = 0.015;
 
-            const animate = (time) => {
-                if(isVisible) {
-                    uniforms.u_time.value = time * 0.001;
-                    const lerpSpeed = 0.02;
-                    uniforms.u_color1.value.lerp(targetColor1, lerpSpeed);
-                    uniforms.u_color2.value.lerp(targetColor2, lerpSpeed);
-                    uniforms.u_color3.value.lerp(targetColor3, lerpSpeed);
-                    uniforms.u_resolution.value.set(renderer.domElement.width, renderer.domElement.height);
-                    renderer.render(scene, camera);
-                }
+                // 更新背景
+                uniforms.u_time.value = time;
+                uniforms.u_color1.value.lerp(targetColor1, dt);
+                uniforms.u_color2.value.lerp(targetColor2, dt);
+                uniforms.u_color3.value.lerp(targetColor3, dt);
+
+                // 检测鼠标悬浮
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(objects);
+
+                objects.forEach((obj, index) => {
+                    // 基础自转 (减慢速度)
+                    obj.rotation.x += 0.001; 
+                    obj.rotation.y += 0.002;
+
+                    // 视差跟随
+                    obj.position.x += ( (index === 0 ? -6 : 6) + mouse.x * 0.5 - obj.position.x) * 0.05;
+                    obj.position.y += ( (index === 0 ? 2 : -2) + mouse.y * 0.5 - obj.position.y) * 0.05;
+
+                    // 悬浮反应
+                    if (intersects.length > 0 && intersects[0].object === obj) {
+                        obj.rotation.x += 0.05; // 加速旋转
+                        obj.material.opacity = THREE.MathUtils.lerp(obj.material.opacity, 0.6, 0.1);
+                        obj.scale.lerp(new THREE.Vector3(1.2, 1.2, 1.2), 0.1);
+                    } else {
+                        obj.material.opacity = THREE.MathUtils.lerp(obj.material.opacity, 0.15, 0.1);
+                        obj.scale.lerp(new THREE.Vector3(1, 1, 1), 0.1);
+                    }
+                });
+
+                renderer.render(scene, camera);
                 requestAnimationFrame(animate);
             };
-            animate(0);
-            container.addEventListener('click', window.switchTheme);
+            animate();
+
+            // Resize handling
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                uniforms.u_resolution.value.set(window.innerWidth, window.innerHeight);
+            });
         };
 
         // --- 核心逻辑 ---
@@ -534,61 +814,143 @@
 
             const html = list.map(item => `
                 <div>
-                    <div class="flex justify-between text-[10px] md:text-xs text-white/50 mb-1">
-                        <span>${item.label}</span>
-                        <span class="font-mono text-white/30 tracking-tight">${(item.pct * 100).toFixed(1)}% · ${item.left}</span>
+                    <div class="flex justify-between text-[10px] md:text-xs text-white/70 mb-1">
+                        <span class="font-bold">${item.label}</span>
+                        <span class="font-mono text-white/50 tracking-tight font-bold">${(item.pct * 100).toFixed(1)}% · ${item.left}</span>
                     </div>
-                    <div class="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-blue-400 to-purple-400 opacity-60" style="width: ${item.pct * 100}%"></div>
+                    <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-300 to-purple-300 opacity-90" style="width: ${item.pct * 100}%"></div>
                     </div>
                 </div>
             `).join('');
             document.getElementById('life-list').innerHTML = html;
         }
 
+        // --- 打字机效果工具 ---
+        function typeWriter(element, text, speed = 100) {
+            return new Promise(resolve => {
+                element.innerHTML = ''; // 清空
+                let i = 0;
+                function type() {
+                    if (i < text.length) {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                        setTimeout(type, speed + Math.random() * 50); // 随机打字速度
+                    } else {
+                        resolve();
+                    }
+                }
+                type();
+            });
+        }
+
+        // --- 详细天气逻辑 (Feature 7: 升级版) ---
         async function initWeather() {
             const textEl = document.getElementById('weather-text');
             const iconEl = document.getElementById('weather-icon');
-            const CACHE_KEY_LOC = 'cached_loc_v3';
-            const CACHE_KEY_WEATHER = 'cached_weather_v3';
+            const locEl = document.getElementById('weather-loc-detail');
             
+            const CACHE_KEY_LOC = 'cached_loc_v4';
+            
+            // 缓存位置
             const cachedLoc = JSON.parse(localStorage.getItem(CACHE_KEY_LOC));
-            if (cachedLoc) renderWeather(cachedLoc.name, JSON.parse(localStorage.getItem(CACHE_KEY_WEATHER)));
+            let latitude = cachedLoc ? cachedLoc.lat : null;
+            let longitude = cachedLoc ? cachedLoc.lon : null;
+            let locName = cachedLoc ? cachedLoc.name : "本地";
+
+            if (cachedLoc) {
+                renderWeatherPreview(locName, null);
+                locEl.innerText = locName;
+            }
 
             try {
-                const ipRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
-                const ipData = await ipRes.json();
+                // 1. 获取坐标
+                if (!latitude || !longitude) {
+                    const ipRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
+                    const ipData = await ipRes.json();
+                    latitude = ipData.latitude;
+                    longitude = ipData.longitude;
+                    
+                    try {
+                        const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`);
+                        const geoData = await geoRes.json();
+                        const cnName = [geoData.locality, geoData.city, geoData.principalSubdivision].find(n => /[\u4e00-\u9fa5]/.test(n));
+                        if(cnName) locName = cnName.replace("District", "区").replace("City", "市").replace(/區/g, "区");
+                    } catch(e){}
+                    
+                    localStorage.setItem(CACHE_KEY_LOC, JSON.stringify({ name: locName, lat: latitude, lon: longitude }));
+                }
                 
-                let locName = "本地";
-                try {
-                    const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${ipData.latitude}&longitude=${ipData.longitude}&localityLanguage=zh`);
-                    const geoData = await geoRes.json();
-                    const cnName = [geoData.locality, geoData.city, geoData.principalSubdivision].find(n => /[\u4e00-\u9fa5]/.test(n));
-                    if(cnName) locName = cnName.replace("District", "区").replace("City", "市").replace(/區/g, "区");
-                } catch(e){}
+                locEl.innerText = locName;
 
-                localStorage.setItem(CACHE_KEY_LOC, JSON.stringify({ name: locName }));
-
-                const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ipData.latitude}&longitude=${ipData.longitude}&current_weather=true`);
+                // 2. 获取天气 (新增: apparent_temperature, uv_index_max, sunrise, sunset)
+                const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&hourly=relativehumidity_2m,apparent_temperature&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto`);
                 const wData = await wRes.json();
-                localStorage.setItem(CACHE_KEY_WEATHER, JSON.stringify(wData));
                 
-                renderWeather(locName, wData);
-            } catch (e) { textEl.innerText = "天气离线"; }
+                renderWeatherPreview(locName, wData.current_weather);
+                renderWeatherDetail(wData);
+                
+            } catch (e) { 
+                textEl.innerText = "天气离线"; 
+                console.error(e);
+            }
 
-            function renderWeather(loc, data) {
-                 if (!data) return;
-                 const temp = Math.round(data.current_weather.temperature);
-                 const code = data.current_weather.weathercode;
-                 let iconClass = "ph-sun text-yellow-300";
-                 if (code > 3) iconClass = "ph-cloud text-gray-300";
-                 if (code > 45) iconClass = "ph-drop text-blue-300";
+            function renderWeatherPreview(loc, current) {
+                 if (!current) return;
+                 const temp = Math.round(current.temperature);
+                 const code = current.weathercode;
+                 let iconClass = "ph-sun text-yellow-200";
+                 if (code > 3) iconClass = "ph-cloud text-gray-200";
+                 if (code > 45) iconClass = "ph-drop text-blue-200";
                  textEl.innerText = `${loc} ${temp}°C`;
                  iconEl.className = `ph ${iconClass}`;
             }
+
+            function renderWeatherDetail(data) {
+                const current = data.current_weather;
+                const daily = data.daily;
+                const temp = Math.round(current.temperature);
+                const code = current.weathercode;
+                
+                // 更多数据
+                const hourIndex = new Date().getHours();
+                const humidity = data.hourly.relativehumidity_2m[hourIndex];
+                const feelsLike = data.hourly.apparent_temperature[hourIndex];
+                const uvIndex = daily.uv_index_max[0];
+                const sunrise = daily.sunrise[0].split('T')[1];
+                const sunset = daily.sunset[0].split('T')[1];
+
+                // 更新大图标
+                const iconLg = document.getElementById('weather-icon-lg');
+                if (code <= 3) { iconLg.className = "ph-duotone ph-sun text-7xl text-yellow-300 drop-shadow-2xl animate-pulse"; }
+                else if (code <= 48) { iconLg.className = "ph-duotone ph-cloud text-7xl text-gray-300 drop-shadow-2xl animate-pulse"; }
+                else { iconLg.className = "ph-duotone ph-cloud-rain text-7xl text-blue-400 drop-shadow-2xl animate-pulse"; }
+
+                document.getElementById('weather-temp-lg').innerText = `${temp}°`;
+                document.getElementById('weather-desc-lg').innerText = getWeatherDesc(code);
+                
+                // 填充网格数据
+                document.getElementById('weather-feels').innerText = `${Math.round(feelsLike)}°`;
+                document.getElementById('weather-hum').innerText = `${humidity}%`;
+                document.getElementById('weather-uv').innerText = uvIndex;
+                document.getElementById('weather-sun').innerText = `${sunrise} / ${sunset}`;
+                
+                // 更新时间
+                document.getElementById('weather-time').innerText = new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit', hour12: false});
+            }
+
+            function getWeatherDesc(code) {
+                if (code === 0) return "晴朗";
+                if (code <= 3) return "多云";
+                if (code <= 48) return "雾";
+                if (code <= 67) return "雨";
+                if (code <= 77) return "雪";
+                if (code <= 82) return "阵雨";
+                return "有雨";
+            }
         }
 
-        // 一言逻辑 (古诗词 c=i, 诗人-诗词名)
+        // 一言逻辑 (Feature 4: 打字机优化)
         let nextData = null;
         let historyIds = JSON.parse(localStorage.getItem('hitokoto_history_v2') || '[]');
 
@@ -620,7 +982,7 @@
                 if (cText) {
                     el.innerText = cText;
                     fromEl.innerText = cFrom || '';
-                    fromEl.style.removeProperty('opacity');
+                    fromEl.style.opacity = '1';
                     await prefetchHitokoto();
                     return;
                 }
@@ -629,21 +991,23 @@
             if (!nextData) await prefetchHitokoto();
             
             if (nextData) {
-                el.style.opacity = '0';
-                fromEl.style.opacity = '0'; 
+                el.style.opacity = '0'; 
+                fromEl.style.opacity = '0';
                 
-                setTimeout(() => {
-                    const text = `“${nextData.hitokoto.replace(/^["“'‘]|["”'’]$/g, '')}”`;
-                    
+                setTimeout(async () => {
+                    const textRaw = nextData.hitokoto.replace(/^["“'‘]|["”'’]$/g, '');
+                    const text = `“${textRaw}”`;
                     let author = nextData.from_who || '佚名';
                     let source = nextData.from || '未知出处';
                     const fromStr = `${author} - ${source}`;
                     
-                    el.innerText = text;
-                    fromEl.innerText = fromStr;
-                    
+                    el.innerText = '';
                     el.style.opacity = '1';
-                    fromEl.style.removeProperty('opacity');
+                    
+                    await typeWriter(el, text, 100);
+                    
+                    fromEl.innerText = fromStr;
+                    fromEl.style.opacity = '1';
                     
                     localStorage.setItem(LOCAL_KEY, text);
                     localStorage.setItem(LOCAL_FROM, fromStr);
@@ -673,5 +1037,6 @@
             updateHitokoto(); 
         });
     </script>
+<script src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" xintegrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4f11684c820443e5aa4dd02fce962fb5","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
